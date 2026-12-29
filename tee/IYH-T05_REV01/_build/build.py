@@ -1,0 +1,36 @@
+import sys
+from art import *
+t1=open(R+"tee/IYH-T01_REV01/_build/build.py").read()
+def sec(a,b): return t1[t1.index(a):t1.index(b)]
+MH_,DX,DY,TWI,TY=PLACE;MWI=MH_*BW/BH;AP,Q,CAPM=art(*PLACE)
+fr,bk_=front(),back()
+p1=f'''<h1>IYC TEE</h1><p class="sub">IYH-T05 · {REV} · FIRST SAMPLE SIZE M</p><div class="cols"><div class="flats"><figure style="flex:1.5">{sv(fr)}<figcaption>FRONT</figcaption></figure><figure style="flex:1">{sv(bk_)}<figcaption>BACK, NO PRINT</figcaption></figure></div>
+<div class="side">{spec([("STYLE","IYH-T05"),("COLOUR","Black, off-white print"),("FABRIC","100% cotton jersey, 240–260 GSM"),("FRONT","Oversized monogram running off the panel, with one line of text across the chest"),("SEAMS","Outside, off-white overlock"),("EDGES","Raw cut sleeves and hem"),("SIZES","S · M · L · XL"),("SAMPLE","1 × M"),("DATE",DATE)])}
+<h2>DIRECTION</h2><p>The logo is meant to be cut off by the side seam, neck and hem. Do not shrink or centre it to fit.</p><p>Text flips colour where it crosses the logo.</p><p>One M sample for approval. No bulk until written approval.</p></div></div>'''
+ex=sec("P=[(","rows=")
+exec(ex);P=[x for x in P if "turn" not in x[0]]
+exec(sec("rows=","p3=f").replace('tee("#F4F4F4","#000","#8b8b8b")','raw(tee("#F4F4F4","#000","#8b8b8b"))'))
+p3=f'''<h2 class="t">MATERIALS &amp; CONSTRUCTION</h2><div class="cols"><div class="side wide2">{spec([("Body","100% combed cotton single jersey, black, 240–260 GSM. Dry, compact handfeel"),("Neck","1×1 cotton rib with 5% elastane, black, 2.2 cm finished. Sits close, does not roll or gape"),("Seams","Shoulders, armholes, side seams and sleeve seams sewn wrong sides together, so the seam sits on the outside"),("Overlock","4-thread, off-white thread, 6 mm wide, trimmed even. Seam stands up, not topstitched down"),("Sleeves","Raw cut edge, no hem. Clean straight cut"),("Hem","Raw cut edge, no hem. Clean straight cut. Allowed to roll slightly after wash"),("Security","Bar tack at the end of every outside seam so it cannot unravel"),("Finish","Reactive dyed, enzyme washed, pre-shrunk. Black must not fade to grey"),("Labels","Woven wordmark neck tag, printed care label (see p. 5)")],"mat")}</div>
+<div class="details"><figure>{sv(back(),"400 24 150 84","height:62mm")}<figcaption>SHOULDER · OUTSIDE SEAM</figcaption></figure><div class="two"><figure>{sv(back(),"486 50 150 166")}<figcaption>SLEEVE · RAW EDGE</figcaption></figure><figure>{sv(back(),"394 380 134 84")}<figcaption>HEM · RAW EDGE</figcaption></figure></div></div></div>'''
+o="#777";xt=CX-TWI*U/20;yt=Y0+TY*U/10
+pd=fr+ds(CX,30,CX,476,"#c33" if False else o)+tx(CX,488,"CF",o,"middle")+ds(CX+54,36,CX+306,36,o)+tx(CX+310,34,"HSP",o)+ln(CX+300,36,CX+300,yt,o)+ds(CX+182,yt,CX+306,yt,o)+tx(CX+306,(36+yt)/2,f"{TY/10:.0f} cm",o)+ln(xt,474,CX+TWI*U/20,474,o)+tx(xt-6,478,f"Text {TWI/10:.0f} cm",o,"end")
+p4=f'''<h2 class="t">FRONT PRINT · FULL PANEL</h2><div class="cols"><div class="diag2" style="flex:1">{sv(pd,"26 14 650 480","height:112mm")}<p class="cap c">PLACEMENT · SIZE M</p></div><div class="side" style="width:104mm">{spec([("ARTWORK","One vector file, supplied. Logo and text are already combined. Do not separate or retype"),("WORDING",TXT),("INK","One colour, matte off-white F4F2EC. Black is the shirt showing through"),("LOGO SIZE",f"{MH_} mm high × {MWI:.0f} mm wide before cutting, all sizes"),("LOGO POSITION",f"Centre {DX/10:.0f} cm towards the left side seam as worn. Top edge {(DY-MH_/2)/10:.0f} cm below high shoulder point. Runs off the panel"),("TEXT",f"{TWI} mm wide, letters {CAPM:.0f} mm high. Centred on centre front, {TY/10:.0f} cm below high shoulder point to middle of text. Must never be cut by a seam"),("ORDER","Print the front panel flat before cutting and sewing. Then cut to pattern"),("METHOD","Water-based discharge, jumbo screen. Must feel soft and breathable. No thick plastic layer"),("APPROVAL","Full printed front panel before sewing")])}</div></div>'''
+exec(sec("care=","p7=f").replace("IYH-T01","IYH-T05"));p5=p6
+ch=["Fabric, GSM and black shade","Front panel: logo runs off side, neck and hem as drawn","Text: wording exact, level, whole, colour flips cleanly","Print soft and breathable, not stiff","Outside seams: even width, off-white thread, ends bar tacked","Raw edges: straight, no loose threads","Neck rib: width, recovery, lies flat","Neck tag and care label",f"Measurement report for all {len(P)} points, size M","Seams, raw edges and print after 3 washes"]
+cl="".join(f'<tr><td><span class="box"></span></td><td>{c}</td><td></td></tr>' for c in ch)
+exec(sec("p7=f","S=[(").replace("both print strike-offs","printed front panel"))
+SS=[("OVERVIEW",p1),("MEASUREMENTS",p2),("MATERIALS & CONSTRUCTION",p3),("FRONT PRINT",p4),("LABELS",p5),("APPROVAL",p7)]
+open(sys.argv[1],"w").write(f'<!doctype html><html><head><meta charset=utf-8><title>IYH-T05 REV 01 | IYC tee</title><style>{css}</style></head><body>'+"".join(page(i+1,s,b) for i,(s,b) in enumerate(SS))+"</body></html>")
+b=lambda t,x,y:f'<div class="b" style="left:{x}mm;top:{y}mm">{t}</div>'
+# sheet origin: CF at x=420, HSP at y=70 (mm)
+def full(cx,hy,ink): k=1/Q;return f'<g transform="translate({cx+DX-(BX+BW/2)*k:.3f} {hy+DY-(BY+BH/2)*k:.3f}) scale({k:.6f})"><path d="{AP}" fill="{ink}" fill-rule="evenodd"/></g>'
+z=10/U
+open(sys.argv[2],"w").write(f'''<!doctype html><meta charset=utf-8><title>IYH-T05 REV 01 | Actual-size artwork</title><style>{css}@page{{size:841mm 1189mm}}body{{width:841mm;height:1188mm;position:relative;overflow:hidden}}body>*{{position:absolute}}.b{{font:20pt NHD}}.c{{font:14pt NHT,NHD;line-height:1.5}}</style>
+{b("IN YOUR HOUSE",20,16)}<div class="b" style="right:20mm;top:16mm">IYH-T05 / REV 01 / IYC TEE</div><div style="left:20mm;right:20mm;top:28mm;border-top:1pt solid #000"></div><div style="left:20mm;top:35mm;font:30pt NHD">FRONT PANEL ARTWORK AT ACTUAL SIZE</div>
+<svg style="left:0;top:0;width:841mm;height:1000mm" viewBox="0 0 841 1000">{full(420,90,"#111")}<g transform="translate({420-CX*z:.3f} {90-Y0*z:.3f}) scale({z:.5f})"><path d="{body()}" fill="none" stroke="#fff" stroke-width="1.6"/><path d="{body()}" fill="none" stroke="#000" stroke-width=".8" stroke-dasharray="6 4"/></g></svg>
+<div class="c" style="left:20mm;top:900mm">Print on A0 at 100% with page scaling off. Check the 100 mm line first. Artwork is shown in black. It prints in off-white on black fabric.<br>Logo {MH_} mm high. Text {TWI} mm wide. Dashed line is the size M front panel. Everything outside it is cut away.</div>
+<div style="left:20mm;top:1000mm;width:100mm;height:6mm;border:solid #000;border-width:0 1pt"><div style="border-top:1pt solid #000;margin-top:3mm"></div></div>{b("100 MM SCALE CHECK",126,998.5)}''')
+open(sys.argv[3],"w").write(f'<!doctype html><meta charset=utf-8><style>*{{margin:0}}body{{width:1600px;height:800px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px}}</style><svg width="780" viewBox="{FV}">{fr}</svg><svg width="780" viewBox="{FV}">{bk_}</svg>')
+x0=min(DX-MWI/2,-TWI/2);x1=max(DX+MWI/2,TWI/2);y0=DY-MH_/2
+open(A+"art_front_panel.svg","w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{x1-x0:.2f}mm" height="{MH_}mm" viewBox="{x0:.3f} {y0} {x1-x0:.3f} {MH_}">{full(0,0,INK)}</svg>')
+print("art",round(x1-x0),"x",MH_,"cap",round(CAPM,1))
