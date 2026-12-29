@@ -10,12 +10,13 @@ parts=["M0,49 L26,44 L30,44 L30,72 L10,72 Z","M34,51 H300 V67 H34 Z","M52,52 L60
 "M454,102 H528 C526,178 494,244 436,292 L386,254 C430,214 452,164 454,102 Z",
 "M602,102 H646 L682,190 Q684,198 676,200 L648,206 Q640,207 637,199 Z","M696,50 L872,76 Q878,77 878,84 L880,168 Q880,176 872,173 L696,98 Z"]
 guard="M534,104 V126 Q534,134 542,134 H592 Q604,134 606,120";trig="M566,104 Q562,116 568,124"
-AW,AH=340,340*300/880;sc=340/880   # mm
+GX,GY,GW,GH=-1.3,6.7,882.6,286.6   # true bounds incl. outline
+AW,AH=340,340*GH/GW;sc=340/GW   # mm
 SIL=" ".join(parts)
 def ak(px,x,y,tone=True):
     """px = drawing units per mm; x,y top left"""
     k=px*sc;ts=px*10*.5            # leopard at half scale
-    o=f'<g transform="translate({x:.2f} {y:.2f})"><g clip-path="url(#ak)" transform="scale({k:.5f})"><rect width="880" height="300" fill="{G}"/>'
+    o=f'<g transform="translate({x-GX*k:.3f} {y-GY*k:.3f})"><g clip-path="url(#ak)" transform="scale({k:.5f})"><rect width="880" height="300" fill="{G}"/>'
     st=5/sc                         # 1 pattern cm = 5 mm printed
     nx=int(880/(TS*st))+1;ny=int(300/(TS*st))+1
     for i in range(nx):
