@@ -55,7 +55,7 @@ p3=f'''<h2 class="t">MATERIALS &amp; CONSTRUCTION</h2><div class="cols"><div cla
 <div class="two"><figure>{sv(fr,"400 256 142 122")}<figcaption>SIDE STRAPS · 2 × 5 CM</figcaption></figure><figure>{sv(fr,"128 384 142 90")}<figcaption>HEM · BOUND EDGE, 1 CM</figcaption></figure></div></div></div>'''
 g="#ababab"
 md=fr+ds(0,11,0,40,g)+tx(0,42.5,"CF",g,"middle")+ds(18.5,0,24.5,0,g)+tx(25.2,.5,"HSP",g)+ln(23,0,23,21,g)+ds(13,21,23,21,g)+tx(23.8,16,"21 cm",g)+ln(0,28,9.5,28,g)+tx(4.75,27.2,"9.5 cm",g,"middle")
-mono=f'<svg viewBox="0 0 831 1034" style="height:40mm"><path d="{MP}" fill="#fff" fill-rule="evenodd"/></svg>'
+mono=f'<svg viewBox="{VB}" style="height:40mm"><path d="{MP}" fill="#fff" fill-rule="evenodd"/></svg>'
 p4=f'''<h2 class="t">WHITE MONOGRAM · PRINT</h2><div class="cols"><div class="art"><div class="mono k">{mono}<span class="h">70 × {MW:.1f} mm (H × W)</span></div><p class="cap">MASTER ARTWORK · WHITE</p></div>
 <div class="diag2">{sv(md)}<p class="cap c">PLACEMENT · LEFT CHEST AS WORN</p></div>
 <div class="side" style="width:84mm">{spec([("ARTWORK","IYH monogram, vector file supplied. Keep the outline and all openings"),("COLOUR","Opaque matte white"),("SIZE",f"70 mm high × {MW:.1f} mm wide, both sizes"),
@@ -87,7 +87,7 @@ open(sys.argv[1],"w").write(f"<!doctype html><html><head><meta charset=utf-8><ti
 a3=f'''<!doctype html><meta charset=utf-8><title>IYH-V01 REV 01 | Actual-size artwork</title><style>{css}@page{{size:420mm 297mm}}body{{width:420mm;height:296mm;position:relative;overflow:hidden}}body>*{{position:absolute}}.b{{font:10pt NHD}}</style>
 <div class="b" style="left:15mm;top:11mm">IN YOUR HOUSE</div><div class="b" style="right:15mm;top:11mm">IYH-V01 / REV 01 / BLACK VEST</div><div style="left:15mm;right:15mm;top:18mm;border-top:.6pt solid #000"></div>
 <div style="left:15mm;top:23mm;font:16pt NHD">VEST ARTWORK AT ACTUAL SIZE</div><div style="left:15mm;top:32mm">Print on A3 at 100% with page scaling off. Check the 100 mm line below first. Artwork is shown in black for printing. It prints white on the vest.</div>
-<svg style="left:15mm;top:58mm;width:{MW:.2f}mm;height:70mm" viewBox="0 0 831 1034"><path d="{MP}" fill="#111" fill-rule="evenodd"/></svg><div class="b" style="left:15mm;top:46mm">01 LEFT CHEST</div><div style="left:15mm;top:132mm">{MW:.1f} mm wide<br>70 mm high</div>
+<svg style="left:15mm;top:58mm;width:{MW:.2f}mm;height:70mm" viewBox="{VB}"><path d="{MP}" fill="#111" fill-rule="evenodd"/></svg><div class="b" style="left:15mm;top:46mm">01 LEFT CHEST</div><div style="left:15mm;top:132mm">{MW:.1f} mm wide<br>70 mm high</div>
 <svg style="left:98mm;top:58mm;width:300mm;height:{SH:.2f}mm;overflow:visible" viewBox="0 0 {SW} {SH:.3f}"><path d="{SP}" fill="#111"/></svg><div class="b" style="left:98mm;top:46mm">02 CENTRE BACK</div><div style="left:98mm;top:{64+SH:.0f}mm">300 mm wide<br>{SH:.0f} mm high</div>
 <div style="left:15mm;right:15mm;top:248mm;border-top:.6pt solid #000"></div><div style="left:15mm;top:252mm"><span style="font:10pt NHD">SIZE S–M PLACEMENT</span><br>Centre the monogram 95 mm from centre front and 210 mm below the high shoulder point.<br>Centre the slogan on the back, top of letters 170 mm below the high shoulder point.</div>
 <div style="left:15mm;top:277mm;width:100mm;height:4mm;border:solid #000;border-width:0 .8pt;"><div style="border-top:.8pt solid #000;margin-top:2mm"></div></div><div class="b" style="left:119mm;top:276.5mm">100 MM SCALE CHECK</div>'''

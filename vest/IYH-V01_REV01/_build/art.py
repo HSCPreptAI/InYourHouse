@@ -7,6 +7,8 @@ from fontTools.pens.boundsPen import BoundsPen
 R="/home/user/InYourHouse/";A=R+"vest/IYH-V01_REV01/artwork/"
 s=open(R+"polo/IYH-P01_REV12/artwork/art_monogram_cutline.svg").read()
 MP=re.findall(r' d="([^"]+)"',s)[0]
+from fontTools.svgLib.path import parse_path
+_b=BoundsPen(None);parse_path(MP,_b);BX,BY,BX1,BY1=_b.bounds;BW,BH=BX1-BX,BY1-BY;VB=f"{BX:.2f} {BY:.2f} {BW:.2f} {BH:.2f}"
 ft=TTFont(R+"assets/NeueHaasDisplay-Mediu.woff2");gs=ft.getGlyphSet();cm=ft.getBestCmap();upm=ft["head"].unitsPerEm
 from fontTools.ttLib.tables import otTables
 def kern(a,b): return 0
@@ -30,9 +32,9 @@ def lines(ls,width_mm,lead):
     return p.getCommands(),width_mm,cap*(1+lead*(len(ls)-1)),cap
 SL=["THIS VEST","PROTECTS","AGAINST","HYPERGAMY"]
 SP,SW,SH,CAP=lines(SL,300,1.24)
-MH=70;MW=MH*831/1034
+MH=70;MW=MH*BW/BH
 open(A+"art_back_slogan.svg","w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{SW}mm" height="{SH:.1f}mm" viewBox="0 -1 {SW} {SH+2:.1f}"><path d="{SP}" fill="#000"/></svg>')
-open(A+"art_monogram.svg","w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{MW:.1f}mm" height="{MH}mm" viewBox="0 0 831 1034"><path d="{MP}" fill="#000" fill-rule="evenodd"/></svg>')
+open(A+"art_monogram.svg","w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{MW:.1f}mm" height="{MH}mm" viewBox="{VB}"><path d="{MP}" fill="#000" fill-rule="evenodd"/></svg>')
 U=7.5;CX=332;Y0=40
 def flat(fill,line,soft,ink,back=False,art=True):
     P=lambda x,y:f"{CX+x*U:.1f},{Y0+y*U:.1f}"
@@ -57,12 +59,12 @@ def flat(fill,line,soft,ink,back=False,art=True):
         sh=f'<path d="M{P(9.5,0)} L{P(18.5,2.2)} L{P(17.9,12.2)} Q{P(17.8,13)} {P(17,13)} L{P(9.7,13)} Q{P(8.9,13)} {P(8.9,12.2)} Z" fill="{fill}" stroke="{line}" stroke-width="1.2" stroke-linejoin="round"/>'
         sh+=f'<path d="M{P(9.9,1.1)} L{P(17.7,3)} L{P(17.2,12.3)} L{P(9.5,12.3)} Z" fill="none" stroke="{soft}" stroke-width=".8" stroke-dasharray="3 2"/>'
         for y in(31,44): sh+=rect(12,y,14.5,5)+st(12.6,y+.6,7,3.8)
-    g=o+x+sh
-    out=g+mir(g)
+    x=edge+bind;g=x+sh
+    out=o+mir(o)+half+mir(half)+g+mir(g)
     if art:
         if back: out+=f'<g transform="translate({CX-SW/10*U/2:.2f} {Y0+17*U:.2f}) scale({U/10})"><path d="{SP}" fill="{ink}"/></g>'
         else:
-            k=MH/10*U/1034;out+=f'<g transform="translate({CX+9.5*U-831*k/2:.2f} {Y0+21*U-1034*k/2:.2f}) scale({k:.6f})"><path d="{MP}" fill="{ink}" fill-rule="evenodd"/></g>'
+            k=MH/10*U/BH;out+=f'<g transform="translate({CX+9.5*U-(BX+BW/2)*k:.2f} {Y0+21*U-(BY+BH/2)*k:.2f}) scale({k:.6f})"><path d="{MP}" fill="{ink}" fill-rule="evenodd"/></g>'
     return out
 def svg(b): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 20 480 456">{b}</svg>'
 BK=dict(fill="#151515",line="#6a6a6a",soft="#4d4d4d",ink="#fff")
