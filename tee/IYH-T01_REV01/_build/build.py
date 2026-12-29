@@ -47,7 +47,7 @@ BKC=("#151515","#6a6a6a","#4d4d4d")
 fr=tee(*BKC)+mono(CX+11*U,Y0+21*U)
 pw,ph=AW/10*U,AH/10*U;PT=15
 bk_=tee(*BKC,back=True)+ak(U/10,CX-pw/2,Y0+PT*U)
-FV="66 14 532 456"
+FV="32 14 600 456"
 MK='<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="context-stroke" stroke-width="1.3"/></marker></defs>'
 old=open(R+"polo/IYH-P01_REV15/_build/build15.py").read()
 ns={"F":F};exec(old[old.index("css = f'''"):old.index("html = f\"")],ns);css=ns["css"]+'.k{background:#151515!important;color:#fff}.k svg{display:block;margin:0 auto}'
