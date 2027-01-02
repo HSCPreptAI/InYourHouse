@@ -1,0 +1,446 @@
+{
+  "wrapper": "div.product-page",
+  "sections": {
+    "iyh_product": {
+      "type": "iyh-product",
+      "blocks": {
+        "afterpay_on_site_messaging_payments_messaging_dyCzFe": {
+          "type": "shopify://apps/afterpay-on-site-messaging/blocks/payments-messaging/f45a5524-d177-4475-bf59-281efd2215a8",
+          "settings": {
+            "text_align": "inherit",
+            "margin_top": 0,
+            "margin_bottom": 0,
+            "color": "",
+            "size": "sm",
+            "intro_text": "Or",
+            "show_interest_free": true,
+            "payment_amount_is_bold": true,
+            "show_with": true,
+            "logo_type": "compact-badge",
+            "logo_theme": "white-on-black",
+            "modal_link_style": "circled-info-icon",
+            "modal_theme": "mint",
+            "breakpoint": 749,
+            "text_align_mobile": "inherit",
+            "margin_top_mobile": 16,
+            "margin_bottom_mobile": 16,
+            "show_lower_limit": true,
+            "show_upper_limit": true,
+            "show_if_outside_limits": true,
+            "product": "{{product}}"
+          }
+        },
+        "seen_cap_1": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "amur-cap",
+            "credit": "",
+            "alt": "Man in the leopard AMUR CAP drinking an iced coffee at a cafe",
+            "bundled_photo": "iyh-seen-cap-1.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_cap_2": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "amur-cap",
+            "credit": "",
+            "alt": "Side view of the AMUR CAP worn at a cafe",
+            "bundled_photo": "iyh-seen-cap-2.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_cap_3": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "amur-cap",
+            "credit": "",
+            "alt": "Man in the AMUR CAP with arms folded at a cafe counter",
+            "bundled_photo": "iyh-seen-cap-3.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_cap_4": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "amur-cap",
+            "credit": "",
+            "alt": "Man tipping the brim of the AMUR CAP",
+            "bundled_photo": "iyh-seen-cap-4.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_silencio_1": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "credit": "",
+            "alt": "Selfie in CLUB SILENCIO SUNGLASSES",
+            "bundled_photo": "iyh-seen-silencio-1.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_silencio_clip": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "credit": "",
+            "alt": "Woman turning to camera in CLUB SILENCIO SUNGLASSES",
+            "bundled_photo": "iyh-seen-silencio-clip.jpg",
+            "bundled_clip": "iyh-seen-silencio-clip.webp"
+          }
+        },
+        "seen_silencio_2": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "credit": "",
+            "alt": "Woman in CLUB SILENCIO SUNGLASSES holding a water bottle",
+            "bundled_photo": "iyh-seen-silencio-2.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_silencio_3": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "credit": "",
+            "alt": "Woman crouching in CLUB SILENCIO SUNGLASSES",
+            "bundled_photo": "iyh-seen-silencio-3.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_silencio_5": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "credit": "",
+            "alt": "Woman tying her hair up in CLUB SILENCIO SUNGLASSES",
+            "bundled_photo": "iyh-seen-silencio-5.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_tripoli_1": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "tripoli-sunglasses",
+            "credit": "",
+            "alt": "Woman in TRIPOLI SUNGLASSES in Kings Cross, Sydney",
+            "bundled_photo": "iyh-seen-tripoli-1.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_tripoli_2": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "tripoli-sunglasses",
+            "credit": "",
+            "alt": "Man driving in TRIPOLI SUNGLASSES",
+            "bundled_photo": "iyh-seen-tripoli-2.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "seen_tripoli_3": {
+          "type": "seen_photo",
+          "settings": {
+            "product": "tripoli-sunglasses",
+            "credit": "",
+            "alt": "Car selfie in TRIPOLI SUNGLASSES",
+            "bundled_photo": "iyh-seen-tripoli-3.jpg",
+            "bundled_clip": ""
+          }
+        },
+        "pair_amur": {
+          "type": "pair",
+          "settings": {
+            "product": "amur-cap",
+            "pair_with": "club-silencio-sunglasses"
+          }
+        },
+        "pair_club": {
+          "type": "pair",
+          "settings": {
+            "product": "club-silencio-sunglasses",
+            "pair_with": "amur-cap"
+          }
+        },
+        "pair_tripoli": {
+          "type": "pair",
+          "settings": {
+            "product": "tripoli-sunglasses",
+            "pair_with": "amur-cap"
+          }
+        }
+      },
+      "block_order": [
+        "afterpay_on_site_messaging_payments_messaging_dyCzFe",
+        "seen_cap_1",
+        "seen_cap_2",
+        "seen_cap_3",
+        "seen_cap_4",
+        "seen_silencio_1",
+        "seen_silencio_clip",
+        "seen_silencio_2",
+        "seen_silencio_3",
+        "seen_silencio_5",
+        "seen_tripoli_1",
+        "seen_tripoli_2",
+        "seen_tripoli_3",
+        "pair_amur",
+        "pair_club",
+        "pair_tripoli"
+      ],
+      "settings": {
+        "shipping_line": "Free shipping Australia-wide",
+        "blurb_position": "details",
+        "one_size_label": "One size",
+        "next_label": "Next item",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Sold out",
+        "app_caps": true,
+        "show_dynamic_checkout": false,
+        "trust_line": "Free shipping Australia-wide · 30-day returns · 6-month warranty",
+        "thumbs_label": "Product photos",
+        "thumb_label": "Show photo",
+        "details_heading": "Details",
+        "shipping_heading": "Shipping & returns",
+        "ships_within": "",
+        "shipping_lines": "Free domestic shipping.\n30-day returns.\n6-month warranty.",
+        "related_heading": "You may also like",
+        "related_count": 4,
+        "links_label": "More from In Your House",
+        "link_shop_label": "Shop",
+        "link_shop_url": "",
+        "link_view_all_label": "View all",
+        "link_view_all_url": "",
+        "link_issue_label": "Issue 001",
+        "link_issue_url": "",
+        "link_shipping_label": "Shipping",
+        "link_shipping_url": "",
+        "link_returns_label": "Returns",
+        "link_returns_url": "",
+        "link_contact_label": "Contact",
+        "link_contact_url": "",
+        "color_text": "#000000",
+        "color_muted": "#595750",
+        "color_tile": "#ffffff",
+        "color_divider": "#d9d7d0",
+        "color_button": "#141413",
+        "show_sticky": true,
+        "show_next_link": false,
+        "seen_heading": "As seen on",
+        "seen_handle": "@inyourhouse.co",
+        "pair_heading": "Wear it with",
+        "pair_button": "Add"
+      }
+    },
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title_7p46Kj": {
+          "type": "title",
+          "settings": {}
+        },
+        "iyh_thumbs": {
+          "type": "iyh_thumbs",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "custom_liquid_3B4QJV": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<style>\n  /* IYH — hide Shopify tax note */\n  #product-page .product__tax,\n  #product-page .tax-note,\n  #product-page .product-tax,\n  #product-page [class*=\"tax\"] {\n    display: none !important;\n  }\n</style>\n\n<script>\n  (function () {\n    function removeTaxText() {\n      document.querySelectorAll('#product-page *').forEach(function (el) {\n        var text = (el.textContent || '')\n          .replace(/\\s+/g, ' ')\n          .trim()\n          .toLowerCase();\n\n        if (\n          el.children.length === 0 &&\n          (\n            text === 'tax included.' ||\n            text === 'tax included' ||\n            text === 'taxes included.' ||\n            text === 'taxes included'\n          )\n        ) {\n          el.style.display = 'none';\n        }\n      });\n    }\n\n    removeTaxText();\n\n    document.addEventListener('DOMContentLoaded', removeTaxText);\n\n    var target = document.getElementById('product-page') || document.body;\n\n    new MutationObserver(removeTaxText).observe(target, {\n      childList: true,\n      subtree: true,\n      characterData: true\n    });\n  })();\n</script>\n\n<div style=\"height: 1px;\"></div>"
+          }
+        },
+        "product_actions": {
+          "type": "product_actions",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true,
+            "show_sticky_product_actions": true,
+            "enable_back_in_stock_alert": true,
+            "show_product_siblings": false,
+            "title": "",
+            "collection": "",
+            "sibling_appearance": "image"
+          }
+        },
+        "custom_liquid_XVayMR": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": ""
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "open_by_default": true
+          }
+        },
+        "pickup_availability": {
+          "type": "pickup_availability",
+          "settings": {
+            "open_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "title_7p46Kj",
+        "iyh_thumbs",
+        "price",
+        "custom_liquid_3B4QJV",
+        "product_actions",
+        "custom_liquid_XVayMR",
+        "description",
+        "pickup_availability"
+      ],
+      "disabled": true,
+      "settings": {
+        "iyh_supreme_layout": true,
+        "preselect_first_variant": true,
+        "display_gallery_images": "all_variants",
+        "primary_option_type": "button",
+        "secondary_option_type": "button",
+        "primary_option": "",
+        "enable_sticky_info": true,
+        "scroll_to_price_on_popup": true,
+        "enable_video_looping": false,
+        "enable_video_autoplay": false,
+        "iyh_media_max_width": 900,
+        "iyh_center_media": false,
+        "iyh_media_aspect_ratio": "auto",
+        "iyh_media_object_fit": "contain",
+        "iyh_media_gap": 12,
+        "iyh_media_radius": 0,
+        "iyh_media_padding": 0,
+        "iyh_media_background": "#ffffff",
+        "iyh_hide_media_overflow": true,
+        "iyh_hide_thumbnails": false,
+        "iyh_thumb_size": 72,
+        "iyh_thumb_radius": 0,
+        "iyh_thumb_gap": 8,
+        "iyh_mobile_full_bleed": false,
+        "iyh_mobile_media_gap": 8,
+        "iyh_mobile_media_radius": 0,
+        "iyh_free_shipping_text": "Free AU shipping",
+        "iyh_returns_short": "Easy returns",
+        "iyh_warranty_short": "12-month warranty",
+        "iyh_delivery_estimate": "Usually dispatches within 1–2 business days",
+        "iyh_show_trust": true,
+        "iyh_show_size_fit": false,
+        "iyh_show_whats_included": false,
+        "iyh_show_shipping": true,
+        "iyh_show_warranty": true,
+        "iyh_show_reels": true,
+        "iyh_reels_above_description": true,
+        "iyh_show_packaging": true,
+        "iyh_show_reviews": true,
+        "iyh_show_faqs": true,
+        "iyh_show_faq_heading": false,
+        "iyh_order_trust": 1,
+        "iyh_order_info": 2,
+        "iyh_order_reels": 3,
+        "iyh_order_packaging": 4,
+        "iyh_order_reviews": 5,
+        "iyh_order_faq": 6,
+        "iyh_fit_description": "Designed as a unisex everyday fit. Add your confirmed measurements below.",
+        "iyh_lens_width": "55mm",
+        "iyh_bridge_width": "17mm",
+        "iyh_temple_length": "145mm",
+        "iyh_frame_width": "",
+        "iyh_frame_height": "",
+        "iyh_whats_included_image": "shopify://shop_images/FE7187BD-DCC4-450E-B497-A47AF2DBAFC2.png",
+        "iyh_whats_included": "<p>Add the confirmed contents of each order here.</p>",
+        "iyh_shipping_returns": "",
+        "iyh_warranty": "",
+        "iyh_reels_heading": "See them worn",
+        "iyh_reel_1": "shopify://files/videos/IMG_0594.mp4",
+        "iyh_reel_2": "shopify://files/videos/IMG_0927.MP4",
+        "iyh_reel_3": "shopify://files/videos/MVI_0688.MP4.mp4",
+        "iyh_included_eyebrow": "",
+        "iyh_included_heading": "What's included?",
+        "iyh_included_body": "<h1>Use this section to show the actual case, cloth and packaging included with the product.</h1>",
+        "iyh_reviews_heading": "The Community",
+        "iyh_social_proof_quote": "",
+        "iyh_social_proof_name": "",
+        "iyh_faq_heading": "Questions we frequently receive",
+        "iyh_faq_show_1": true,
+        "iyh_faq_q_1": "How do the frames fit?",
+        "iyh_faq_a_1": "<p>Add your confirmed fit guidance here.</p>",
+        "iyh_faq_show_2": true,
+        "iyh_faq_q_2": "Are the sunglasses unisex?",
+        "iyh_faq_a_2": "<p>Add your confirmed product guidance here.</p>",
+        "iyh_faq_show_3": false,
+        "iyh_faq_q_3": "How long does shipping take?",
+        "iyh_faq_a_3": "<p>Add your confirmed delivery timeframes here.</p>",
+        "iyh_faq_show_4": false,
+        "iyh_faq_q_4": "Can I return my order?",
+        "iyh_faq_a_4": "<p>Add your confirmed returns policy here.</p>",
+        "iyh_faq_show_5": false,
+        "iyh_faq_q_5": "What happens if my order arrives damaged?",
+        "iyh_faq_a_5": "<p>Add your confirmed damaged-order process here.</p>",
+        "custom_color_scheme": false,
+        "color_scheme": "",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "image-with-text": {
+      "type": "image-with-text",
+      "blocks": {
+        "image-with-text-0": {
+          "type": "heading",
+          "settings": {
+            "heading": "Image with text"
+          }
+        },
+        "image-with-text-1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "image-with-text-0",
+        "image-with-text-1"
+      ],
+      "disabled": true,
+      "settings": {
+        "section_width": 1200,
+        "text_size": 32,
+        "layout": "text_first",
+        "custom_color_scheme": false,
+        "color_scheme": "",
+        "padding_top": 0,
+        "padding_bottom": 36
+      }
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "disabled": true,
+      "settings": {
+        "heading": "You may also like",
+        "display_type": "stack",
+        "column_amount_sm": 2,
+        "column_amount_md": 3,
+        "column_amount_lg": 3,
+        "column_amount_xl": 3,
+        "column_amount_2xl": 3,
+        "custom_color_scheme": false,
+        "color_scheme": "",
+        "padding_top": 36,
+        "padding_bottom": 28
+      }
+    }
+  },
+  "order": [
+    "iyh_product",
+    "main",
+    "image-with-text",
+    "product-recommendations"
+  ]
+}
