@@ -1,0 +1,867 @@
+{%- comment -%}
+  IYH product page: one photo on the left, product info on the right.
+  Below: Details / Shipping & returns, then related products and a link row.
+
+  Data used:
+  - product.description: the first paragraph is the short description; list items
+    and short lines become Details; a "Ships within ..." line feeds Shipping & returns.
+  - custom.iyh_size_fit (first line): the single-variant size box, e.g. "ONE SIZE · 55-17-145 MM".
+  - custom.iyh_colour (optional): shown under the title when the product has one variant.
+  Add to cart uses the theme's cart drawer (Alpine cart store) and falls back to /cart/add.
+{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign images = product.media | where: 'media_type', 'image'
+
+  assign main_media = current_variant.featured_media
+  if main_media == blank or main_media.media_type != 'image'
+    assign main_media = images.first
+  endif
+  assign main_id = 'IyhPdpMain-' | append: section.id
+  assign main_alt = main_media.alt | default: product.title
+
+  assign single_variant = product.has_only_default_variant
+
+  comment
+    Name under the title: variant title, or the optional colour metafield.
+  endcomment
+  if single_variant
+    assign variant_name = product.metafields.custom.iyh_colour.value
+  else
+    assign variant_name = current_variant.title
+  endif
+
+  comment
+    Size box for one-variant products: just the label. The measurements live in
+    the description (Details), so they aren't repeated here.
+  endcomment
+  assign size_box = section.settings.one_size_label
+
+  comment
+    Split the description into lines. The first is the short description.
+  endcomment
+  assign desc_flat = product.description | replace: '</li>', '|||' | replace: '</p>', '|||' | replace: '<br>', '|||' | replace: '<br/>', '|||' | replace: '<br />', '|||' | strip_html | replace: '&nbsp;', ' '
+  assign desc_lines = desc_flat | split: '|||'
+  assign short_description = ''
+  assign details_lines = ''
+  assign ships_line = ''
+  for raw_line in desc_lines
+    assign line = raw_line | strip
+    if line.size < 3
+      continue
+    endif
+    if short_description == blank
+      assign short_description = line
+      continue
+    endif
+    assign line_down = line | downcase
+    if line_down == 'details' or line_down == 'shipping' or line_down == 'shipping & returns'
+      continue
+    endif
+    if line_down contains 'ships within'
+      assign ships_line = line
+      continue
+    endif
+    assign details_lines = details_lines | append: line | append: '|||'
+  endfor
+  assign details_list = details_lines | split: '|||'
+  if product.metafields.custom.iyh_dispatch.value != blank
+    assign ships_line = product.metafields.custom.iyh_dispatch.value
+  endif
+  if ships_line == blank
+    assign ships_line = section.settings.ships_within
+  endif
+
+  comment
+    Next product in the same collection (skips the home page collection).
+  endcomment
+  assign next_product = blank
+  assign related_collection = blank
+  for c in product.collections
+    if c.handle == 'frontpage' or c.products_count < 2
+      continue
+    endif
+    assign found = false
+    for p in c.products
+      if found
+        assign next_product = p
+        break
+      endif
+      if p.id == product.id
+        assign found = true
+      endif
+    endfor
+    if found and next_product == blank
+      assign next_product = c.products.first
+    endif
+    if next_product != blank
+      assign related_collection = c
+      break
+    endif
+  endfor
+  if related_collection == blank
+    assign related_collection = collections.all
+  endif
+
+  comment
+    Bottom link row: settings first, then sensible store defaults.
+  endcomment
+  assign url_shop = section.settings.link_shop_url | default: routes.all_products_collection_url
+  assign url_view_all = section.settings.link_view_all_url | default: routes.collections_url
+  assign url_issue = section.settings.link_issue_url | default: collections['issue-001'].url | default: routes.all_products_collection_url
+  assign url_shipping = section.settings.link_shipping_url | default: shop.shipping_policy.url | default: '/policies/shipping-policy'
+  assign url_returns = section.settings.link_returns_url | default: shop.refund_policy.url | default: '/policies/refund-policy'
+  assign url_contact = section.settings.link_contact_url | default: '/pages/contact'
+-%}
+
+{% render 'iyh-shop-grid-styles' %}
+<style>
+  {%- comment -%} The header tweaks for product pages (centered logo, no announcement bar) live in layout/theme.liquid's <head> so they apply before anything draws. {%- endcomment -%}
+
+  #shopify-section-{{ section.id }}, [data-iyh-sticky-host] {
+    --iyh-pdp-ink: {{ section.settings.color_text }};
+    --iyh-pdp-muted: {{ section.settings.color_muted }};
+    --iyh-pdp-tile: {{ section.settings.color_tile }};
+    --iyh-tile-bg: var(--iyh-pdp-tile);
+    --iyh-card-muted: var(--iyh-pdp-muted);
+    --iyh-pdp-rule: {{ section.settings.color_divider }};
+    --iyh-pdp-button: {{ section.settings.color_button }};
+    --iyh-pdp-paper: #ffffff;
+    --iyh-card-text: 13px;
+    --iyh-card-text-mobile: 12px;
+    background: var(--iyh-pdp-paper);
+    color: var(--iyh-pdp-ink);
+  }
+  .iyh-pdp * { border-radius: 0 !important; box-shadow: none !important; }
+  .iyh-pdp__strong, .iyh-pdp__title, .iyh-pdp__price, .iyh-pdp__btn, .iyh-pdp__select,
+  .iyh-pdp__next, .iyh-pdp__trust, .iyh-pdp__col-title,
+  .iyh-pdp__related-title, .iyh-pdp__links a, .iyh-pdp__ship {
+    font-family: var(--iyh-heading-font) !important;
+    font-weight: 500 !important;
+    text-transform: uppercase;
+  }
+
+  .iyh-pdp__ship {
+    margin: 0; padding: 6px 16px 0; text-align: center; font-size: 12px; letter-spacing: 0.02em;
+  }
+  .iyh-pdp__wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  .iyh-pdp__cols, .iyh-pdp__related, .iyh-pdp__links { max-width: 840px; margin-left: auto; margin-right: auto; }
+  .iyh-pdp__cols { gap: 32px; }
+
+  .iyh-pdp__main {
+    display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 340px); justify-content: center;
+    gap: 72px; align-items: center; margin: 48px auto 72px;
+  }
+  .iyh-pdp__media {
+    position: relative; width: min(100%, 560px, 72vh); height: auto !important; max-width: none; margin: 0 auto;
+    aspect-ratio: 1 / 1; background: var(--iyh-pdp-paper);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .iyh-pdp__media { overflow: hidden; }
+  .iyh-pdp__media img, .iyh-pdp__media svg {
+    position: absolute !important; inset: 0 !important; display: block; width: 100% !important; height: 100% !important;
+    max-width: none !important; max-height: none !important; margin: 0 !important; object-fit: contain !important; aspect-ratio: auto !important;
+  }
+
+  .iyh-pdp__info { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .iyh-pdp__title {
+    margin: 0; font-size: 20px !important; line-height: 1.1 !important; letter-spacing: -0.015em !important;
+  }
+  .iyh-pdp__variant-name { display: block; margin-top: 4px; font-size: 12px; letter-spacing: 0.02em; }
+  .iyh-pdp__desc {
+    margin: 0; max-width: 320px; font-family: var(--iyh-body-font) !important;
+    font-size: 13px; line-height: 1.5;
+  }
+
+  .iyh-pdp__thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .iyh-pdp__thumb {
+    width: 44px; height: 44px; padding: 0; background: var(--iyh-pdp-paper);
+    border: 1px solid transparent !important; cursor: pointer; overflow: hidden;
+  }
+  .iyh-pdp__thumb.is-active { border-color: var(--iyh-pdp-ink) !important; }
+  .iyh-pdp__thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .iyh-pdp__price { margin: 0; font-size: 16px !important; letter-spacing: -0.015em !important; line-height: 1; }
+  .iyh-pdp__price s { margin-left: 8px; font-size: 13px; color: var(--iyh-pdp-muted); }
+
+  .iyh-pdp__row { display: flex; align-items: center; gap: 20px; }
+  .iyh-pdp__select {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 32px; min-width: 112px; padding: 0 16px;
+    border: 1px solid var(--iyh-pdp-ink) !important; background: var(--iyh-pdp-paper);
+    color: var(--iyh-pdp-ink); font-size: 12px !important; letter-spacing: 0.02em;
+    max-width: 100%;
+  }
+  select.iyh-pdp__select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .iyh-pdp__next {
+    display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; letter-spacing: 0.02em;
+    color: var(--iyh-pdp-ink); text-decoration: none; white-space: nowrap;
+  }
+  .iyh-pdp__next:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .iyh-pdp__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .iyh-pdp__buttons--single { grid-template-columns: 1fr; }
+  .iyh-pdp__btn {
+    width: 100%; height: 48px; border: 1px solid var(--iyh-pdp-button) !important;
+    background: var(--iyh-pdp-button); color: #fff; font-size: 14px; letter-spacing: 0.02em; cursor: pointer;
+  }
+  .iyh-pdp__btn:hover:not(:disabled) { background: var(--iyh-pdp-paper); color: var(--iyh-pdp-button); }
+  .iyh-pdp__btn:disabled { cursor: not-allowed; background: var(--iyh-pdp-paper); color: var(--iyh-pdp-muted); border-color: var(--iyh-pdp-rule) !important; }
+  .iyh-pdp__btn[aria-busy="true"] { opacity: .6; }
+  .iyh-pdp__pay .shopify-payment-button__button { height: 48px !important; min-height: 48px !important; border-radius: 0 !important; }
+  .iyh-pdp__pay .shopify-payment-button__more-options { display: none; }
+  .iyh-pdp__pay[hidden] { display: none; }
+  .iyh-pdp__error { margin: -8px 0 0; font-size: 12px; color: #b00020; }
+  .iyh-pdp__error:empty { display: none; }
+
+  .iyh-pdp__trust { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 12px; line-height: 1.3; letter-spacing: 0; }
+  .iyh-pdp__trust li { margin: 0; }
+
+  .iyh-pdp__price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .iyh-pdp__one-size { font-size: 12px; letter-spacing: 0; }
+
+  .iyh-pdp__pair { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--iyh-pdp-rule); }
+  .iyh-pdp__pair-title { grid-column: 1 / -1; margin: 0; font-size: 12px !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
+  .iyh-pdp__pair-img { display: block; width: 64px; height: 64px; overflow: hidden; }
+  .iyh-pdp__pair-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .iyh-pdp__pair-text { display: block; font-size: 12px; line-height: 1.35; color: var(--iyh-pdp-ink); text-decoration: none; }
+  .iyh-pdp__pair-text span { display: block; }
+  .iyh-pdp__pair-btn { min-width: 72px; height: 44px; padding: 0 16px; border: 1px solid var(--iyh-pdp-ink) !important; background: var(--iyh-pdp-paper); color: var(--iyh-pdp-ink); font-size: 12px; cursor: pointer; }
+  .iyh-pdp__pair-btn:hover { background: var(--iyh-pdp-ink); color: var(--iyh-pdp-paper); }
+  .iyh-pdp__pair-btn[aria-busy="true"] { opacity: .6; }
+  .iyh-pdp__pair-title, .iyh-pdp__pair-text, .iyh-pdp__pair-btn, .iyh-pdp__one-size, .iyh-pdp__sticky {
+    font-family: var(--iyh-heading-font) !important; font-weight: 500 !important; text-transform: uppercase;
+  }
+
+  .iyh-pdp__seen { max-width: 1240px; margin: 0 auto 88px; }
+
+  {%- comment -%} Below the cart drawer (z-index 36+), above the page. {%- endcomment -%}
+  .iyh-pdp__sticky {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 24px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--iyh-pdp-paper); color: var(--iyh-pdp-ink);
+    border-top: 1px solid var(--iyh-pdp-rule); transform: translateY(100%); visibility: hidden; transition: transform .2s ease, visibility .2s;
+  }
+  @media (min-width: 750px) { .iyh-pdp__sticky { display: none; } }
+  .iyh-pdp__sticky.is-visible { transform: none; visibility: visible; }
+  .iyh-pdp__sticky-text { min-width: 0; font-size: 12px; line-height: 1.3; }
+  .iyh-pdp__sticky-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .iyh-pdp__sticky .iyh-pdp__btn { flex: none; }
+
+.iyh-pdp__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-bottom: 88px; }  
+  .iyh-pdp__col-title { margin: 0 0 12px; font-size: 12px !important; line-height: 1.2 !important; letter-spacing: 0.04em !important; }
+  .iyh-pdp__lines { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.6; }
+  .iyh-pdp__lines li { margin: 0; }
+  .iyh-pdp__specs { margin: 0; padding: 0; }
+  .iyh-pdp__spec { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--iyh-pdp-rule); }
+  .iyh-pdp__spec:last-child { border-bottom: 1px solid var(--iyh-pdp-rule); }
+  .iyh-pdp__spec dt {
+    font-family: var(--iyh-heading-font) !important; font-weight: 500 !important;
+    font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; text-transform: uppercase; color: var(--iyh-pdp-muted);
+  }
+  .iyh-pdp__spec dd { margin: 0; font-size: 13px; line-height: 1.5; }
+  .iyh-pdp__spec--note { grid-template-columns: minmax(0, 1fr); }
+  .iyh-pdp__spec--note dd { color: var(--iyh-pdp-muted); }
+  .iyh-pdp__app:empty { display: none; }
+  .iyh-pdp__app { font-size: 12px; }
+  .iyh-pdp__blurb { margin: 0 0 12px; max-width: 380px; font-size: 13px; line-height: 1.5; }
+
+  .iyh-pdp__related { margin-bottom: 72px; }
+  .iyh-pdp__related-title { margin: 0 0 16px; font-size: 12px !important; line-height: 1.2 !important; letter-spacing: 0.04em !important; }
+  .iyh-pdp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 20px; }
+
+  .iyh-pdp__links {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px;
+    padding: 16px 0 48px; border-top: 0;
+  }
+  .iyh-pdp__links ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+  .iyh-pdp__links a {
+    display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; letter-spacing: 0.02em;
+    color: var(--iyh-pdp-ink); text-decoration: none;
+  }
+  .iyh-pdp__links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .iyh-pdp a:focus-visible, .iyh-pdp button:focus-visible, .iyh-pdp select:focus-visible {
+    outline: 2px solid var(--iyh-pdp-ink); outline-offset: 2px;
+  }
+
+  @media (max-width: 749px) {
+    {%- comment -%} The theme pulls page content up under the overlay header on phones. {%- endcomment -%}
+    .iyh-pdp { padding-top: 72px; }
+    .iyh-pdp__wrap { padding: 0 16px; }
+    .iyh-pdp__main { display: flex; flex-direction: column; align-items: stretch; gap: 20px; margin: 20px auto 56px; }
+    .iyh-pdp__info { display: contents; }
+    .iyh-pdp__media { order: 0; width: min(100%, 70vh); }
+    .iyh-pdp__thumbs { order: 1; }
+    .iyh-pdp__head { order: 2; }
+    .iyh-pdp__desc { order: 3; }
+    .iyh-pdp__form { order: 4; display: flex; flex-direction: column; gap: 20px; }
+    .iyh-pdp__trust { order: 5; }
+    .iyh-pdp__pair { order: 6; }
+    .iyh-pdp__seen { margin-bottom: 56px; }
+    .iyh-pdp__sticky { justify-content: space-between; gap: 16px; }
+    .iyh-pdp__sticky .iyh-pdp__btn { width: 50%; height: 48px !important; min-height: 48px !important; }
+    .iyh-pdp__title { font-size: 18px !important; }
+    .iyh-pdp__desc { max-width: none; }
+    .iyh-pdp__thumb { width: 48px; height: 48px; }
+    .iyh-pdp__select, .iyh-pdp__next, .iyh-pdp__links a { min-height: 44px; }
+    .iyh-pdp__btn, .iyh-pdp__pay .shopify-payment-button__button { height: 52px !important; min-height: 52px !important; }
+    .iyh-pdp__row { justify-content: space-between; }
+    .iyh-pdp__thumbs { gap: 8px; }
+    .iyh-pdp__cols { grid-template-columns: 1fr; gap: 32px; margin-bottom: 56px; }
+    .iyh-pdp__grid {
+      display: flex; grid-template-columns: none; gap: 12px; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-padding: 0 16px; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 8px;
+    }
+    .iyh-pdp__card { flex: 0 0 46%; min-width: 0; scroll-snap-align: start; }
+    .iyh-pdp__links { flex-direction: column; }
+  }
+  @media (min-width: 750px) {
+    .iyh-pdp__form { display: flex; flex-direction: column; gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .iyh-pdp__sticky { transition: none; } }
+</style>
+
+<div class="iyh-pdp" data-iyh-pdp data-section-id="{{ section.id }}">
+  {%- if section.settings.shipping_line != blank -%}
+    <p class="iyh-pdp__ship">{{ section.settings.shipping_line | escape }}</p>
+  {%- endif -%}
+
+  <div class="iyh-pdp__wrap">
+    <div class="iyh-pdp__main">
+      <div class="iyh-pdp__media">
+        {%- if main_media != blank -%}
+          {{ main_media.preview_image | image_url: width: 1600 | image_tag:
+            id: main_id,
+            widths: '400, 600, 800, 1000, 1240, 1600',
+            sizes: '(min-width: 1240px) 620px, (min-width: 750px) 50vw, 100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: main_alt
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {%- endif -%}
+      </div>
+
+      <div class="iyh-pdp__info">
+        <div class="iyh-pdp__head">
+          <h1 class="iyh-pdp__title">{{ product.title | escape }}</h1>
+          <span class="iyh-pdp__strong iyh-pdp__variant-name" data-iyh-variant-name {% if variant_name == blank %}hidden{% endif %}>
+            {{- variant_name | escape -}}
+          </span>
+        </div>
+
+        {%- if short_description != blank and section.settings.blurb_position == 'info' -%}
+          <p class="iyh-pdp__desc">{{ short_description }}</p>
+        {%- endif -%}
+
+        {%- if images.size > 1 -%}
+          <div class="iyh-pdp__thumbs" role="group" aria-label="{{ section.settings.thumbs_label | escape }}">
+            {%- for media in images -%}
+              <button
+                type="button"
+                class="iyh-pdp__thumb{% if media.id == main_media.id %} is-active{% endif %}"
+                aria-label="{{ section.settings.thumb_label | escape }} {{ forloop.index }} / {{ images.size }}"
+                aria-pressed="{% if media.id == main_media.id %}true{% else %}false{% endif %}"
+                data-iyh-thumb
+                data-media-id="{{ media.id }}"
+                data-src="{{ media.preview_image | image_url: width: 1600 }}"
+                data-srcset="{{ media.preview_image | image_url: width: 400 }} 400w, {{ media.preview_image | image_url: width: 800 }} 800w, {{ media.preview_image | image_url: width: 1240 }} 1240w, {{ media.preview_image | image_url: width: 1600 }} 1600w"
+                data-alt="{{ media.alt | default: product.title | escape }}"
+              >
+                {{ media.preview_image | image_url: width: 160 | image_tag: widths: '80, 160', sizes: '72px', loading: 'eager', alt: '' }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- form 'product', product, class: 'iyh-pdp__form', data-iyh-form: '', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-iyh-variant-id>
+          <input type="hidden" name="quantity" value="1">
+
+          <div class="iyh-pdp__price-row">
+            <p class="iyh-pdp__price" data-iyh-price>
+              {{- current_variant.price | money -}}
+              {%- if current_variant.compare_at_price > current_variant.price -%}
+                <s>{{ current_variant.compare_at_price | money }}</s>
+              {%- endif -%}
+            </p>
+            {%- if single_variant and size_box != blank -%}
+              <span class="iyh-pdp__one-size">{{ size_box | escape }}</span>
+            {%- endif -%}
+          </div>
+          {%- comment -%} App blocks (e.g. Afterpay "Payments Messaging") sit directly under the price. {%- endcomment -%}
+          {%- if section.settings.app_caps and section.blocks.size > 0 -%}
+            {% render 'iyh-app-caps', selector: '.iyh-pdp__app' %}
+          {%- endif -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              <div class="iyh-pdp__app" {{ block.shopify_attributes }}>{% render block %}</div>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- assign show_next = false -%}
+          {%- if section.settings.show_next_link and next_product != blank and next_product.id != product.id -%}{%- assign show_next = true -%}{%- endif -%}
+          {%- if single_variant == false or show_next -%}
+          <div class="iyh-pdp__row">
+            {%- unless single_variant -%}
+              <label class="visually-hidden sr-only" for="IyhPdpVariant-{{ section.id }}">{{ product.options | join: ' / ' | escape }}</label>
+              <select class="iyh-pdp__select" id="IyhPdpVariant-{{ section.id }}" data-iyh-variant-select>
+                {%- for variant in product.variants -%}
+                  <option value="{{ variant.id }}" {% if variant.id == current_variant.id %}selected{% endif %}>
+                    {{- variant.title | escape -}}
+                    {%- unless variant.available %} · {{ section.settings.sold_out_label | escape }}{% endunless -%}
+                  </option>
+                {%- endfor -%}
+              </select>
+            {%- endunless -%}
+            {%- if show_next -%}
+              <a class="iyh-pdp__next" href="{{ next_product.url }}">{{ section.settings.next_label | escape }} &rsaquo;</a>
+            {%- endif -%}
+          </div>
+          {%- endif -%}
+
+          <div class="iyh-pdp__buttons{% unless section.settings.show_dynamic_checkout %} iyh-pdp__buttons--single{% endunless %}" data-iyh-buttons>
+            <button
+              type="submit"
+              name="add"
+              class="iyh-pdp__btn"
+              data-iyh-add
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ section.settings.add_to_cart_label | escape }}
+              {%- else -%}
+                {{ section.settings.sold_out_label | escape }}
+              {%- endif -%}
+            </button>
+            {%- if section.settings.show_dynamic_checkout -%}
+              <div class="iyh-pdp__pay" data-iyh-pay {% unless current_variant.available %}hidden{% endunless %}>
+                {{ form | payment_button }}
+              </div>
+            {%- endif -%}
+          </div>
+          <p class="iyh-pdp__error" role="alert" data-iyh-error></p>
+        {%- endform -%}
+
+        {%- if section.settings.trust_line != blank -%}
+          <ul class="iyh-pdp__trust" role="list">
+            {%- assign trust_items = section.settings.trust_line | split: '·' -%}
+            {%- for item in trust_items -%}
+              <li>{{ item | strip | escape }}</li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- comment -%} "Wear it with": the first pairing block set for this product. {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'pair' and block.settings.product.id == product.id -%}
+            {%- assign pair = block.settings.pair_with -%}
+            {%- if pair != blank and pair.available and pair.has_only_default_variant -%}
+              <div class="iyh-pdp__pair" {{ block.shopify_attributes }}>
+                <h2 class="iyh-pdp__pair-title">{{ section.settings.pair_heading | escape }}</h2>
+                <a class="iyh-pdp__pair-img" href="{{ pair.url }}" tabindex="-1" aria-hidden="true">
+                  {{- pair.featured_image | image_url: width: 192 | image_tag: widths: '96, 192', sizes: '64px', loading: 'lazy', alt: '' -}}
+                </a>
+                <a class="iyh-pdp__pair-text" href="{{ pair.url }}"><span>{{ pair.title | escape }}</span><span>{{ pair.price | money_without_trailing_zeros }}</span></a>
+                <button type="button" class="iyh-pdp__pair-btn" data-iyh-pair="{{ pair.selected_or_first_available_variant.id }}" aria-label="{{ section.settings.pair_button | escape }} {{ pair.title | escape }}">{{ section.settings.pair_button | escape }}</button>
+              </div>
+              {%- break -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="iyh-pdp__cols">
+      <div class="iyh-pdp__col">
+        <h2 class="iyh-pdp__col-title">{{ section.settings.details_heading | escape }}</h2>
+        {%- if short_description != blank and section.settings.blurb_position == 'details' -%}
+          <p class="iyh-pdp__blurb">{{ short_description }}</p>
+        {%- endif -%}
+        <dl class="iyh-pdp__specs">
+          {%- for line in details_list -%}
+            {%- assign clean = line | strip -%}
+            {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign spec_label = clean | split: ':' | first | strip -%}
+            {%- if clean contains ':' and spec_label.size < 24 -%}
+              {%- assign spec_value = clean | remove_first: spec_label | remove_first: ':' | strip -%}
+              <div class="iyh-pdp__spec"><dt>{{ spec_label }}</dt><dd>{{ spec_value }}</dd></div>
+            {%- else -%}
+              <div class="iyh-pdp__spec iyh-pdp__spec--note"><dd>{{ clean }}</dd></div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      </div>
+
+      <div class="iyh-pdp__col">
+        <h2 class="iyh-pdp__col-title">{{ section.settings.shipping_heading | escape }}</h2>
+        <ul class="iyh-pdp__lines">
+          {%- if ships_line != blank -%}<li>{{ ships_line | escape }}</li>{%- endif -%}
+          {%- assign shipping_lines = section.settings.shipping_lines | newline_to_br | split: '<br />' -%}
+          {%- for line in shipping_lines -%}
+            {%- assign clean = line | strip -%}
+            {%- if clean != blank -%}<li>{{ clean | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+
+    <div class="iyh-pdp__seen">
+      {%- render 'iyh-seen-on',
+        photo_blocks: section.blocks,
+        for_product: product,
+        heading: section.settings.seen_heading,
+        handle: section.settings.seen_handle
+      -%}
+    </div>
+
+    {%- liquid
+      assign related_shown = 0
+      assign related_limit = section.settings.related_count
+    -%}
+    {%- capture related_cards -%}
+      {%- for p in related_collection.products -%}
+        {%- if p.id == product.id -%}{%- continue -%}{%- endif -%}
+        {%- if related_shown >= related_limit -%}{%- break -%}{%- endif -%}
+        {%- assign related_shown = related_shown | plus: 1 -%}
+        <div class="iyh-pdp__card">
+          {%- render 'iyh-shop-card', card_product: p, sizes: '(min-width: 750px) 280px, 66vw', sold_out_label: section.settings.sold_out_label -%}
+        </div>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if related_shown > 0 -%}
+      <div class="iyh-pdp__related">
+        <h2 class="iyh-pdp__related-title">{{ section.settings.related_heading | escape }}</h2>
+        <div class="iyh-pdp__grid">{{ related_cards }}</div>
+      </div>
+    {%- endif -%}
+
+    <nav class="iyh-pdp__links" aria-label="{{ section.settings.links_label | escape }}">
+      <ul>
+        {%- if section.settings.link_shop_label != blank -%}<li><a href="{{ url_shop }}">{{ section.settings.link_shop_label | escape }}</a></li>{%- endif -%}
+        {%- if section.settings.link_view_all_label != blank -%}<li><a href="{{ url_view_all }}">{{ section.settings.link_view_all_label | escape }}</a></li>{%- endif -%}
+      </ul>
+      <ul>
+        {%- if section.settings.link_issue_label != blank -%}<li><a href="{{ url_issue }}">{{ section.settings.link_issue_label | escape }}</a></li>{%- endif -%}
+        {%- if section.settings.link_shipping_label != blank -%}<li><a href="{{ url_shipping }}">{{ section.settings.link_shipping_label | escape }}</a></li>{%- endif -%}
+        {%- if section.settings.link_returns_label != blank -%}<li><a href="{{ url_returns }}">{{ section.settings.link_returns_label | escape }}</a></li>{%- endif -%}
+        {%- if section.settings.link_contact_label != blank -%}<li><a href="{{ url_contact }}">{{ section.settings.link_contact_label | escape }}</a></li>{%- endif -%}
+      </ul>
+    </nav>
+  </div>
+
+  {%- if section.settings.show_sticky -%}
+    <div class="iyh-pdp__sticky" data-iyh-sticky>
+      <div class="iyh-pdp__sticky-text">
+        <span>{{ product.title | escape }}</span>
+        <span data-iyh-sticky-price>{{ current_variant.price | money }}</span>
+      </div>
+      <button type="button" class="iyh-pdp__btn" data-iyh-sticky-add {% unless current_variant.available %}disabled{% endunless %}>
+        {%- if current_variant.available -%}{{ section.settings.add_to_cart_label | escape }}{%- else -%}{{ section.settings.sold_out_label | escape }}{%- endif -%}
+      </button>
+    </div>
+  {%- endif -%}
+
+  <script type="application/json" data-iyh-variants>
+    [
+      {%- for variant in product.variants -%}
+        {
+          "id": {{ variant.id }},
+          "title": {{ variant.title | json }},
+          "available": {{ variant.available | json }},
+          "price": {{ variant.price | money | json }},
+          "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+          "media": {% if variant.featured_media %}{{ variant.featured_media.id }}{% else %}null{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+  <script type="application/json" data-iyh-labels>
+    {
+      "add": {{ section.settings.add_to_cart_label | json }},
+      "soldOut": {{ section.settings.sold_out_label | json }},
+      "singleVariant": {{ single_variant | json }}
+    }
+  </script>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-iyh-pdp][data-section-id="{{ section.id }}"]');
+    if (!root) return;
+    var main = document.getElementById('{{ main_id }}');
+    var variants = JSON.parse(root.querySelector('[data-iyh-variants]').textContent);
+    var labels = JSON.parse(root.querySelector('[data-iyh-labels]').textContent);
+    var form = root.querySelector('[data-iyh-form]');
+    var idInput = root.querySelector('[data-iyh-variant-id]');
+    var addBtn = root.querySelector('[data-iyh-add]');
+    var pay = root.querySelector('[data-iyh-pay]');
+    var price = root.querySelector('[data-iyh-price]');
+    var nameEl = root.querySelector('[data-iyh-variant-name]');
+    var errorEl = root.querySelector('[data-iyh-error]');
+    var select = root.querySelector('[data-iyh-variant-select]');
+
+    var sticky = root.querySelector('[data-iyh-sticky]');
+    var stickyAdd = root.querySelector('[data-iyh-sticky-add]');
+    var stickyPrice = root.querySelector('[data-iyh-sticky-price]');
+    var pairBtn = root.querySelector('[data-iyh-pair]');
+
+    // Sticky bar (phones). The theme's <main> is transformed, which breaks position: fixed
+    // inside it, so the bar is moved to <body>. It shows after the real button has scrolled
+    // off the top and goes away before the page links and footer.
+    document.querySelectorAll('body > [data-iyh-sticky-host]').forEach(function (old) { old.remove(); });
+    if (sticky) {
+      var endEl = root.querySelector('.iyh-pdp__links');
+      var host = document.createElement('div');
+      host.className = root.className;
+      host.style.cssText = root.style.cssText + ';display:contents';
+      host.setAttribute('data-iyh-sticky-host', '');
+      host.appendChild(sticky);
+      document.body.appendChild(host);
+
+      var ticking = false;
+      var placeBar = function () {
+        ticking = false;
+        if (!root.isConnected) { stopBar(); return; }
+        var past = addBtn.getBoundingClientRect().bottom < 0;
+        var atEnd = endEl && endEl.getBoundingClientRect().top < window.innerHeight;
+        sticky.classList.toggle('is-visible', past && !atEnd);
+      };
+      var queueBar = function () { if (!ticking) { ticking = true; requestAnimationFrame(placeBar); } };
+      var watcher = new MutationObserver(function () { if (!root.isConnected) stopBar(); });
+      var stopBar = function () {
+        host.remove(); watcher.disconnect();
+        window.removeEventListener('scroll', queueBar); window.removeEventListener('resize', queueBar);
+      };
+      window.addEventListener('scroll', queueBar, { passive: true });
+      window.addEventListener('resize', queueBar);
+      watcher.observe(document.body, { childList: true, subtree: true });
+      placeBar();
+      stickyAdd.addEventListener('click', function () {
+        if (form.requestSubmit) form.requestSubmit(addBtn); else addBtn.click();
+      });
+    }
+
+    // Swipe the main photo on phones.
+    var media = root.querySelector('.iyh-pdp__media');
+    var startX = null, startY = null;
+    media.addEventListener('touchstart', function (e) {
+      startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    media.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      var thumbs = Array.prototype.slice.call(root.querySelectorAll('[data-iyh-thumb]'));
+      if (!thumbs.length) return;
+      var at = thumbs.findIndex(function (t) { return t.classList.contains('is-active'); });
+      showThumb(thumbs[(at + (dx < 0 ? 1 : -1) + thumbs.length) % thumbs.length]);
+    }, { passive: true });
+
+    function addToCart(id, btn) {
+      var cart = window.Alpine && window.Alpine.store && window.Alpine.store('cart');
+      if (!cart || typeof cart.addToCart !== 'function') return false;
+      errorEl.textContent = '';
+      btn.setAttribute('aria-busy', 'true');
+      cart.addToCart({ id: id, quantity: 1 });
+      var started = Date.now();
+      (function wait() {
+        var busy = cart.addingItemIds && cart.addingItemIds.indexOf(id) !== -1;
+        if (busy && Date.now() - started < 8000) return setTimeout(wait, 120);
+        btn.removeAttribute('aria-busy');
+        if (cart.error && cart.error.message) errorEl.textContent = cart.error.message;
+      })();
+      return true;
+    }
+
+    if (pairBtn) pairBtn.addEventListener('click', function () {
+      var id = Number(pairBtn.dataset.iyhPair);
+      if (!addToCart(id, pairBtn)) window.location.href = '{{ routes.cart_add_url }}?id=' + id + '&quantity=1';
+    });
+
+    function showThumb(thumb) {
+      if (!thumb || !main) return;
+      main.src = thumb.dataset.src;
+      main.srcset = thumb.dataset.srcset;
+      main.alt = thumb.dataset.alt;
+      root.querySelectorAll('[data-iyh-thumb]').forEach(function (b) {
+        var on = b === thumb;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    root.addEventListener('click', function (event) {
+      var thumb = event.target.closest('[data-iyh-thumb]');
+      if (thumb && root.contains(thumb)) showThumb(thumb);
+    });
+
+    function escapeHtml(s) {
+      var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+    }
+
+    function setVariant(id) {
+      var v = variants.find(function (x) { return String(x.id) === String(id); });
+      if (!v) return;
+      idInput.value = v.id;
+      price.innerHTML = escapeHtml(v.price) + (v.compare ? ' <s>' + escapeHtml(v.compare) + '</s>' : '');
+      addBtn.disabled = !v.available;
+      addBtn.textContent = v.available ? labels.add : labels.soldOut;
+      if (pay) pay.hidden = !v.available;
+      if (stickyAdd) { stickyAdd.disabled = addBtn.disabled; stickyAdd.textContent = addBtn.textContent; stickyPrice.textContent = v.price; }
+      if (nameEl && !labels.singleVariant) { nameEl.textContent = v.title; nameEl.hidden = false; }
+      if (v.media) showThumb(root.querySelector('[data-iyh-thumb][data-media-id="' + v.media + '"]'));
+      errorEl.textContent = '';
+      var url = new URL(window.location.href);
+      url.searchParams.set('variant', v.id);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    if (select) select.addEventListener('change', function () { setVariant(select.value); });
+
+    form.addEventListener('submit', function (event) {
+      if (addBtn.disabled) { event.preventDefault(); return; }
+      if (addToCart(Number(idInput.value), addBtn)) event.preventDefault(); // otherwise: plain /cart/add
+    });
+  })();
+</script>
+
+{%- comment -%} Structured data (same as the theme's main-product section). {%- endcomment -%}
+{%- liquid
+  if product.selected_or_first_available_variant.featured_media
+    assign seo_media = product.selected_or_first_available_variant.featured_media
+  else
+    assign seo_media = product.featured_media
+  endif
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ shop.url | append: product.url | json }},
+    {% if seo_media -%}
+      {%- assign media_size = seo_media.preview_image.width -%}
+      "image": [
+        {{ seo_media | image_url: width: media_size | prepend: "https:" | json }}
+      ],
+    {%- endif %}
+    "description": {{ product.description | strip_html | json }},
+    {% if product.selected_or_first_available_variant.sku != blank -%}
+      "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    {%- endif %}
+    "brand": {
+      "@type": "Thing",
+      "name": {{ product.vendor | json }}
+    },
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type" : "Offer",
+          {%- if variant.sku != blank -%}
+            "sku": {{ variant.sku | json }},
+          {%- endif -%}
+          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price" : {{ variant.price | divided_by: 100.00 | json }},
+          "priceCurrency" : {{ cart.currency.iso_code | json }},
+          "url" : {{ shop.url | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "IYH product",
+  "tag": "section",
+  "class": "section iyh-product-section",
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "seen_photo",
+      "name": "As seen on photo",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product worn" },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "4:5 portrait looks best. Replaces the bundled photo below." },
+        { "type": "text", "id": "credit", "label": "Name or @handle", "info": "Optional. Shown under the photo." },
+        { "type": "text", "id": "alt", "label": "Photo description (screen readers)" },
+        { "type": "text", "id": "bundled_photo", "label": "Bundled photo", "info": "File name in the theme's assets." },
+        { "type": "text", "id": "bundled_clip", "label": "Bundled moving photo", "info": "Optional .webp in the theme's assets." }
+      ]
+    },
+    {
+      "type": "pair",
+      "name": "Wear it with",
+      "settings": [
+        { "type": "product", "id": "product", "label": "On this product's page" },
+        { "type": "product", "id": "pair_with", "label": "Offer this product", "info": "One-size products only." }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "header", "content": "Header on product pages" },
+    { "type": "text", "id": "shipping_line", "label": "Line under the logo", "default": "Free shipping Australia-wide" },
+
+    { "type": "header", "content": "Product info" },
+    { "type": "select", "id": "blurb_position", "label": "Short description", "default": "details", "options": [
+      { "value": "details", "label": "In the Details column" },
+      { "value": "info", "label": "Next to the photo" },
+      { "value": "hidden", "label": "Hidden" }
+    ], "info": "The first paragraph of the product description." },
+    { "type": "text", "id": "one_size_label", "label": "One-size label", "default": "One size", "info": "Shown in the size box when a product has one variant." },
+    { "type": "checkbox", "id": "show_next_link", "label": "Show next item link", "default": false },
+    { "type": "text", "id": "next_label", "label": "Next item label", "default": "Next item" },
+    { "type": "text", "id": "add_to_cart_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
+    { "type": "checkbox", "id": "app_caps", "label": "Uppercase app messaging", "default": true, "info": "Shows app text under the price (e.g. Afterpay) in the site's uppercase type." },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show Shop Pay / dynamic checkout button", "default": true },
+    { "type": "text", "id": "trust_line", "label": "Promises under Add to cart", "default": "Free shipping Australia-wide · 30-day returns · 6-month warranty", "info": "Separate each one with ·" },
+    { "type": "checkbox", "id": "show_sticky", "label": "Keep Add to cart on screen when scrolling (phones)", "default": true },
+    { "type": "text", "id": "thumbs_label", "label": "Thumbnails label (screen readers)", "default": "Product photos" },
+    { "type": "text", "id": "thumb_label", "label": "Thumbnail label (screen readers)", "default": "Show photo" },
+
+    { "type": "header", "content": "As seen on, wear it with" },
+    { "type": "text", "id": "seen_heading", "label": "Photo strip heading", "default": "As seen on" },
+    { "type": "text", "id": "seen_handle", "label": "Instagram handle", "default": "@inyourhouse.co" },
+    { "type": "text", "id": "pair_heading", "label": "Pairing heading", "default": "Wear it with" },
+    { "type": "text", "id": "pair_button", "label": "Pairing button", "default": "Add" },
+
+    { "type": "header", "content": "Details, shipping" },
+    { "type": "text", "id": "details_heading", "label": "Details heading", "default": "Details" },
+    { "type": "text", "id": "shipping_heading", "label": "Shipping heading", "default": "Shipping & returns" },
+    { "type": "text", "id": "ships_within", "label": "Dispatch line", "default": "Ships within 1 business day.", "info": "Used when the product has no custom.iyh_dispatch metafield." },
+    { "type": "textarea", "id": "shipping_lines", "label": "Shipping & returns lines", "default": "Free domestic shipping.\n30-day returns.\n6-month warranty.", "info": "One per line." },
+
+    { "type": "header", "content": "You may also like" },
+    { "type": "text", "id": "related_heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "related_count", "label": "Products to show", "min": 2, "max": 4, "step": 1, "default": 4 },
+
+    { "type": "header", "content": "Link row" },
+    { "type": "text", "id": "links_label", "label": "Link row label (screen readers)", "default": "More from In Your House" },
+    { "type": "text", "id": "link_shop_label", "label": "Link 1 label", "default": "Shop" },
+    { "type": "url", "id": "link_shop_url", "label": "Link 1", "info": "Defaults to all products." },
+    { "type": "text", "id": "link_view_all_label", "label": "Link 2 label", "default": "View all" },
+    { "type": "url", "id": "link_view_all_url", "label": "Link 2", "info": "Defaults to all collections." },
+    { "type": "text", "id": "link_issue_label", "label": "Link 3 label", "default": "Issue 001" },
+    { "type": "url", "id": "link_issue_url", "label": "Link 3", "info": "Defaults to the issue-001 collection." },
+    { "type": "text", "id": "link_shipping_label", "label": "Link 4 label", "default": "Shipping" },
+    { "type": "url", "id": "link_shipping_url", "label": "Link 4", "info": "Defaults to the shipping policy." },
+    { "type": "text", "id": "link_returns_label", "label": "Link 5 label", "default": "Returns" },
+    { "type": "url", "id": "link_returns_url", "label": "Link 5", "info": "Defaults to the refund policy." },
+    { "type": "text", "id": "link_contact_label", "label": "Link 6 label", "default": "Contact" },
+    { "type": "url", "id": "link_contact_url", "label": "Link 6", "info": "Defaults to /pages/contact." },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "color_text", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "color_muted", "label": "Secondary text", "default": "#595750" },
+    { "type": "color", "id": "color_tile", "label": "Product tile", "default": "#ffffff", "info": "White matches the product photos. A tint shows as bars beside portrait photos." },
+    { "type": "color", "id": "color_divider", "label": "Dividers", "default": "#d9d7d0" },
+    { "type": "color", "id": "color_button", "label": "Add to cart button", "default": "#141413" }
+  ]
+}
+{% endschema %}
