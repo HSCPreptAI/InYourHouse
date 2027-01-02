@@ -1,0 +1,100 @@
+{%- comment -%}
+  "As seen on" strip: 4:5 photos of people wearing the products, swipeable on phones.
+  Used by sections/iyh-product.liquid (only the current product's photos) and
+  sections/iyh-seen-on.liquid (home page, each photo links to its product).
+  Accepts:
+  - photo_blocks: {Array} section blocks; only type "seen_photo" is used
+  - for_product: {Object} optional, show only this product's photos
+  - heading, handle, handle_url: {String}
+  Each photo uses the image picked in the editor, or the theme file named in "Bundled photo".
+{%- endcomment -%}
+{%- liquid
+  assign seen_count = 0
+  assign handle_href = handle_url | default: settings.social_instagram_link
+-%}
+{%- capture seen_tiles -%}
+  {%- for block in photo_blocks -%}
+    {%- liquid
+      if block.type != 'seen_photo'
+        continue
+      endif
+      assign worn = block.settings.product
+      if for_product != blank and worn.id != for_product.id
+        continue
+      endif
+      assign picked = block.settings.image
+      assign bundled = block.settings.bundled_photo | strip
+      assign clip = block.settings.bundled_clip | strip
+      if picked == blank and bundled == blank
+        continue
+      endif
+      assign seen_count = seen_count | plus: 1
+      assign photo_alt = block.settings.alt | default: picked.alt | default: worn.title
+      assign as_link = false
+      if for_product == blank and worn != blank
+        assign as_link = true
+      endif
+    -%}
+    <li class="iyh-seen__item" {{ block.shopify_attributes }}>
+      {%- if as_link -%}<a class="iyh-seen__link" href="{{ worn.url }}">{%- endif -%}
+      <span class="iyh-seen__tile">
+        {%- if picked != blank -%}
+          {{ picked | image_url: width: 1000 | image_tag: widths: '320, 480, 640, 800, 1000', sizes: '(min-width: 750px) 260px, 62vw', loading: 'lazy', alt: photo_alt, class: 'iyh-seen__img' }}
+        {%- else -%}
+          <picture>
+            {%- if clip != blank -%}
+              <source media="(prefers-reduced-motion: no-preference)" srcset="{{ clip | asset_url }}" type="image/webp">
+            {%- endif -%}
+            <img class="iyh-seen__img" src="{{ bundled | asset_url }}" alt="{{ photo_alt | escape }}" width="800" height="1000" loading="lazy">
+          </picture>
+        {%- endif -%}
+      </span>
+      {%- if block.settings.credit != blank -%}
+        <span class="iyh-seen__name">{{ block.settings.credit | escape }}</span>
+      {%- endif -%}
+      {%- if as_link -%}
+        <span class="iyh-seen__name">{{ worn.title | escape }}</span>
+      </a>
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if seen_count > 0 -%}
+  <div class="iyh-seen">
+    <h2 class="iyh-seen__heading">
+      {{- heading | escape -}}
+      {%- if handle != blank %} <a href="{{ handle_href }}" target="_blank" rel="noopener">{{ handle | escape }}</a>{% endif -%}
+    </h2>
+    <ul class="iyh-seen__row" role="list" tabindex="0" aria-label="{{ heading | escape }} {{ handle | escape }}">{{ seen_tiles }}</ul>
+  </div>
+
+  <style>
+    .iyh-seen__heading {
+      margin: 0 0 16px; font-family: var(--iyh-heading-font) !important; font-weight: 500 !important;
+      font-size: 20px !important; line-height: 1.1 !important; letter-spacing: -0.015em !important; text-transform: uppercase;
+    }
+    .iyh-seen__heading a { color: inherit; text-decoration: none; }
+    .iyh-seen__heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .iyh-seen__row {
+      display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; overflow-x: auto;
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .iyh-seen__row::-webkit-scrollbar { display: none; }
+    .iyh-seen__item { flex: 1 0 200px; max-width: 320px; min-width: 0; margin: 0; scroll-snap-align: start; }
+    .iyh-seen__link { display: block; color: inherit; text-decoration: none; }
+    .iyh-seen__tile { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+    .iyh-seen__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; }
+    .iyh-seen__name {
+      display: block; margin-top: 8px; font-family: var(--iyh-heading-font); font-weight: 500;
+      font-size: 13px; line-height: 1.2; letter-spacing: -0.015em; text-transform: uppercase;
+    }
+    .iyh-seen__link:hover .iyh-seen__name { text-decoration: underline; text-underline-offset: 3px; }
+    .iyh-seen__link:focus-visible, .iyh-seen__row:focus-visible, .iyh-seen__heading a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (max-width: 749px) {
+      .iyh-seen__heading { font-size: 18px !important; }
+      .iyh-seen__row { gap: 8px; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+      .iyh-seen__item { flex: 0 0 62%; }
+    }
+  </style>
+{%- endif -%}
